@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAKU — Rutas de Cusco</title>
+  <meta name="description"
+    content="HAKU: descubre y comparte los caminos y rutas turísticas más cheveres de Cusco. Valle Sagrado, Montaña de 7 Colores, Laguna Humantay y más." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    // Redirect agencia/admin to their panels if already logged in
+    (function () {
+      var r = sessionStorage.getItem('haku_role');
+      if (r === 'agencia') { window.location.replace('agencia.html'); }
+      if (r === 'admin')   { window.location.replace('admin.html'); }
+    })();
+  </script>
+</head>
+
+<body>
+
+  <!-- ══════════════ HEADER ══════════════ -->
+  <header class="app-header" id="app-header">
+    <div class="header-inner">
+      <div class="header-logo">
+        <span class="logo-icon">🏔</span>
+        <span class="logo-text">HAKU</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-search" aria-label="Buscar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-notify" aria-label="Notificaciones">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          <span class="notif-dot"></span>
+        </button>
+        <!-- Auth button: shows login if guest, avatar+logout if logged in -->
+        <div id="header-auth-area">
+          <!-- populated by app.js -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════ SEARCH OVERLAY ══════════════ -->
+  <div class="search-overlay" id="search-overlay">
+    <div class="search-bar-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#757575" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input type="text" id="search-input" placeholder="Busca rutas, lugares…" autocomplete="off" />
+      <button id="search-close" aria-label="Cerrar búsqueda">✕</button>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+
+  <!-- ══════════════ MAIN CONTENT ══════════════ -->
+  <main class="app-main" id="app-main">
+
+    <!-- ── INICIO ── -->
+    <section class="page active" id="page-inicio">
+      <!-- Stories -->
+      <div class="stories-bar">
+        <div class="story add-story">
+          <div class="story-avatar add">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"
+              stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </div>
+          <span>Grupos</span>
+        </div>
+        <div class="story" data-route="0">
+          <div class="story-avatar" style="background: linear-gradient(135deg,#00BFA5,#4DB6AC)">
+            <img src="https://i.pravatar.cc/56?img=5" alt="Story" />
+          </div>
+          <span>AnaLucía</span>
+        </div>
+        <div class="story" data-route="1">
+          <div class="story-avatar" style="background: linear-gradient(135deg,#FF7043,#FFC107)">
+            <img src="https://i.pravatar.cc/56?img=8" alt="Story" />
+          </div>
+          <span>Carlos_Q</span>
+        </div>
+        <div class="story" data-route="2">
+          <div class="story-avatar" style="background: linear-gradient(135deg,#00BFA5,#212121)">
+            <img src="https://i.pravatar.cc/56?img=15" alt="Story" />
+          </div>
+          <span>Lupita</span>
+        </div>
+        <div class="story" data-route="3">
+          <div class="story-avatar" style="background: linear-gradient(135deg,#4DB6AC,#FFC107)">
+            <img src="https://i.pravatar.cc/56?img=22" alt="Story" />
+          </div>
+          <span>Diego_C</span>
+        </div>
+      </div>
+
+      <!-- Filter chips -->
+      <div class="filter-chips">
+        <button class="chip active" data-filter="all">Todas</button>
+        <button class="chip" data-filter="trekking">Trekking</button>
+        <button class="chip" data-filter="naturaleza">Naturaleza</button>
+        <button class="chip" data-filter="cultura">Cultura</button>
+        <button class="chip" data-filter="aventura">Aventura</button>
+      </div>
+
+      <!-- Feed -->
+      <div class="feed" id="feed-container"></div>
+    </section>
+
+    <!-- ── MAPA ── -->
+    <section class="page" id="page-mapa">
+      <div class="map-header">
+        <h2>Explorar Mapa</h2>
+        <p>Rutas cerca de Cusco</p>
+      </div>
+      <div class="map-container" id="map-container">
+        <div class="map-bg">
+          <!-- SVG stylized map -->
+          <svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" class="map-svg">
+            <defs>
+              <radialGradient id="skyGrad" cx="50%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#e0f7f4" />
+                <stop offset="100%" stop-color="#b2dfdb" />
+              </radialGradient>
+            </defs>
+            <!-- Sky / background -->
+            <rect width="400" height="320" fill="url(#skyGrad)" />
+            <!-- Mountains silhouette -->
+            <polygon points="0,220 60,120 110,200 160,90 220,180 270,70 330,160 390,100 400,130 400,320 0,320"
+              fill="#4DB6AC" opacity="0.25" />
+            <polygon points="0,240 50,160 100,210 150,130 200,200 260,110 310,180 360,130 400,160 400,320 0,320"
+              fill="#00BFA5" opacity="0.3" />
+            <!-- Ground -->
+            <rect y="260" width="400" height="60" fill="#a5d6a7" opacity="0.5" />
+            <!-- River -->
+            <path d="M 20 280 Q 100 260 180 275 Q 260 290 380 265" stroke="#4DB6AC" stroke-width="4" fill="none"
+              opacity="0.6" />
+            <!-- Roads -->
+            <path d="M 50 310 Q 150 240 250 220 Q 320 200 390 190" stroke="#fff" stroke-width="2" stroke-dasharray="6,4"
+              fill="none" opacity="0.7" />
+            <path d="M 10 200 Q 80 190 160 200 Q 220 210 290 180" stroke="#fff" stroke-width="1.5"
+              stroke-dasharray="5,4" fill="none" opacity="0.5" />
+          </svg>
+          <!-- Map pins -->
+          <div class="map-pin" style="left:22%;top:38%" data-route="0" id="pin-0">
+            <div class="pin-icon">🏔</div>
+            <div class="pin-label">Valle Sagrado</div>
+          </div>
+          <div class="map-pin" style="left:55%;top:25%" data-route="1" id="pin-1">
+            <div class="pin-icon">🌈</div>
+            <div class="pin-label">7 Colores</div>
+          </div>
+          <div class="map-pin" style="left:70%;top:55%" data-route="2" id="pin-2">
+            <div class="pin-icon">🏞</div>
+            <div class="pin-label">Humantay</div>
+          </div>
+          <div class="map-pin" style="left:38%;top:65%" data-route="3" id="pin-3">
+            <div class="pin-icon">🗿</div>
+            <div class="pin-label">Camino Inca</div>
+          </div>
+        </div>
+        <!-- Route info popup -->
+        <div class="map-popup" id="map-popup">
+          <button class="popup-close" id="popup-close">✕</button>
+          <div class="popup-img-wrap">
+            <img id="popup-img" src="" alt="" />
+          </div>
+          <div class="popup-body">
+            <h3 id="popup-name"></h3>
+            <p id="popup-desc"></p>
+            <div class="popup-meta">
+              <span id="popup-dist"></span>
+              <span id="popup-diff"></span>
+            </div>
+            <button class="btn-primary popup-go" id="popup-go">Ver ruta completa</button>
+          </div>
+        </div>
+      </div>
+      <!-- Route list below map -->
+      <div class="map-route-list" id="map-route-list"></div>
+    </section>
+
+    <!-- ── EVENTOS ── -->
+    <section class="page" id="page-eventos">
+      <div class="eventos-header">
+        <h2>Eventos</h2>
+        <p>Actividades y guías en Cusco</p>
+      </div>
+      <div class="eventos-filter">
+        <button class="chip active" data-efilter="todos">Todos</button>
+        <button class="chip" data-efilter="tour">Tours</button>
+        <button class="chip" data-efilter="festival">Festivales</button>
+        <button class="chip" data-efilter="taller">Talleres</button>
+      </div>
+      <div class="eventos-list" id="eventos-list"></div>
+    </section>
+
+    <!-- ── FAVORITAS ── -->
+    <section class="page" id="page-favoritas">
+      <div class="fav-header">
+        <h2>Mis Favoritas</h2>
+        <p id="fav-count-text">0 rutas guardadas</p>
+      </div>
+      <div class="fav-empty" id="fav-empty">
+        <div class="fav-empty-icon">💛</div>
+        <h3>Aún no tienes favoritas</h3>
+        <p>Toca el ❤️ en cualquier ruta para guardarla aquí.</p>
+        <button class="btn-primary" id="btn-go-inicio">Explorar rutas</button>
+      </div>
+      <div class="fav-grid" id="fav-grid"></div>
+    </section>
+
+    <!-- ── GALERÍA ── -->
+    <section class="page" id="page-galeria">
+      <div class="galeria-header">
+        <h2>Galería</h2>
+        <p>Fotos y videos de la comunidad HAKU</p>
+      </div>
+      <div class="galeria-filter">
+        <button class="chip active" data-gfilter="todo">Todo</button>
+        <button class="chip" data-gfilter="fotos">Fotos</button>
+        <button class="chip" data-gfilter="videos">Videos</button>
+        <button class="chip" data-gfilter="paisajes">Paisajes</button>
+        <button class="chip" data-gfilter="cultura">Cultura</button>
+      </div>
+      <div class="galeria-grid" id="galeria-grid"></div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════ BOTTOM NAV ══════════════ -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <button class="nav-item active" data-page="inicio" id="nav-inicio" aria-label="Inicio">
+      <span class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+      </span>
+      <span class="nav-label">Inicio</span>
+    </button>
+    <button class="nav-item" data-page="mapa" id="nav-mapa" aria-label="Mapa">
+      <span class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+          <line x1="8" y1="2" x2="8" y2="18" />
+          <line x1="16" y1="6" x2="16" y2="22" />
+        </svg>
+      </span>
+      <span class="nav-label">Mapa</span>
+    </button>
+    <button class="nav-item" data-page="eventos" id="nav-eventos" aria-label="Eventos">
+      <span class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      </span>
+      <span class="nav-label">Eventos</span>
+    </button>
+    <button class="nav-item" data-page="favoritas" id="nav-favoritas" aria-label="Favoritas">
+      <span class="nav-icon nav-fav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path
+            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+        </svg>
+      </span>
+      <span class="nav-label">Favoritas</span>
+      <span class="fav-badge" id="fav-badge" style="display:none">0</span>
+    </button>
+    <button class="nav-item" data-page="galeria" id="nav-galeria" aria-label="Galería">
+      <span class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <polyline points="21 15 16 10 5 21" />
+        </svg>
+      </span>
+      <span class="nav-label">Galería</span>
+    </button>
+  </nav>
+
+  <!-- ══════════════ ROUTE DETAIL MODAL ══════════════ -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="route-modal" id="route-modal">
+      <button class="modal-close" id="modal-close" aria-label="Cerrar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+      <div class="modal-hero">
+        <img id="modal-img" src="" alt="" />
+        <div class="modal-hero-overlay">
+          <h2 id="modal-title"></h2>
+          <p id="modal-location"></p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-stats">
+          <div class="stat-item">
+            <span class="stat-icon">📏</span>
+            <span class="stat-val" id="modal-dist"></span>
+            <span class="stat-lbl">Distancia</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icon">⏱</span>
+            <span class="stat-val" id="modal-dur"></span>
+            <span class="stat-lbl">Duración</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icon">📈</span>
+            <span class="stat-val" id="modal-diff"></span>
+            <span class="stat-lbl">Dificultad</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icon">⭐</span>
+            <span class="stat-val" id="modal-rating"></span>
+            <span class="stat-lbl">Rating</span>
+          </div>
+        </div>
+        <p class="modal-desc" id="modal-desc"></p>
+        <div class="modal-tags" id="modal-tags"></div>
+        <div class="modal-actions">
+          <button class="btn-primary modal-heart" id="modal-heart-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+            Guardar ruta
+          </button>
+          <button class="btn-secondary modal-share" id="modal-share-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+            </svg>
+            Compartir
+          </button>
+        </div>
+        <!-- Me interesa button -->
+        <div class="modal-interest-row">
+          <button class="btn-interest" id="modal-interest-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+            Me interesa
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ ME INTERESA OVERLAY ══════════════ -->
+  <div class="interest-overlay" id="interest-overlay">
+    <div class="interest-modal" id="interest-modal">
+
+      <!-- STEP 1: Datos básicos -->
+      <div class="interest-step active" id="istep-1">
+        <div class="interest-header">
+          <button class="interest-close" id="interest-close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+          <div class="interest-title-wrap">
+            <span class="interest-emoji">⭐</span>
+            <h3>Me Interesa</h3>
+          </div>
+          <p class="interest-subtitle" id="interest-route-name"></p>
+        </div>
+        <div class="interest-body">
+          <label class="ifield-label">Tu nombre completo</label>
+          <input type="text" class="ifield" id="i-name" placeholder="Ej: María Quispe" />
+
+          <label class="ifield-label">Experiencia en senderismo</label>
+          <div class="iselect-group" id="i-exp-group">
+            <button class="iselect-btn" data-val="principiante">🌱 Principiante</button>
+            <button class="iselect-btn" data-val="intermedio">🥾 Intermedio</button>
+            <button class="iselect-btn" data-val="avanzado">🏔 Avanzado</button>
+          </div>
+
+          <label class="ifield-label">¿Irás solo/a?</label>
+          <div class="iselect-group" id="i-solo-group">
+            <button class="iselect-btn" data-val="si">✅ Sí, iré solo/a</button>
+            <button class="iselect-btn" data-val="no">👥 No, vamos en grupo</button>
+          </div>
+        </div>
+        <div class="interest-footer">
+          <button class="btn-primary" id="istep1-next">Continuar →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2A: Va solo — ¿unirse a grupo? -->
+      <div class="interest-step" id="istep-2a">
+        <div class="interest-header">
+          <button class="interest-back" data-back="1">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+          <div class="interest-title-wrap">
+            <span class="interest-emoji">👥</span>
+            <h3>¿Te interesaría unirte a un grupo?</h3>
+          </div>
+          <p class="interest-subtitle">Comparte la aventura con otros viajeros</p>
+        </div>
+        <div class="interest-body">
+          <div class="igroup-options">
+            <button class="igroup-opt-btn" id="btn-join-group">
+              <span class="igroup-opt-icon">🤝</span>
+              <span class="igroup-opt-text">
+                <strong>Sí, quiero unirme</strong>
+                <small>Ver grupos disponibles o crear uno</small>
+              </span>
+            </button>
+            <button class="igroup-opt-btn" id="btn-no-group">
+              <span class="igroup-opt-icon">🚶</span>
+              <span class="igroup-opt-text">
+                <strong>No, prefiero ir solo/a</strong>
+                <small>Continuar sin unirme a grupo</small>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2B: Ver / Crear grupos -->
+      <div class="interest-step" id="istep-2b">
+        <div class="interest-header">
+          <button class="interest-back" data-back="2a">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+          <div class="interest-title-wrap">
+            <span class="interest-emoji">🏕</span>
+            <h3>Grupos disponibles</h3>
+          </div>
+          <p class="interest-subtitle" id="istep2b-routename"></p>
+        </div>
+        <div class="interest-body" id="groups-list-container">
+          <!-- Grupos se renderizan aquí -->
+        </div>
+        <div class="interest-footer">
+          <button class="btn-secondary" id="btn-create-group">+ Crear nuevo grupo</button>
+        </div>
+      </div>
+
+      <!-- STEP 2C: No va solo — datos del grupo -->
+      <div class="interest-step" id="istep-2c">
+        <div class="interest-header">
+          <button class="interest-back" data-back="1">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+          <div class="interest-title-wrap">
+            <span class="interest-emoji">👨‍👩‍👧‍👦</span>
+            <h3>Datos del grupo</h3>
+          </div>
+          <p class="interest-subtitle">Cuéntanos más sobre tu grupo</p>
+        </div>
+        <div class="interest-body">
+          <label class="ifield-label">¿Cuántos van en total? (incluyéndote)</label>
+          <div class="icount-wrap">
+            <button class="icount-btn" id="btn-minus">−</button>
+            <span class="icount-val" id="group-count">2</span>
+            <button class="icount-btn" id="btn-plus">+</button>
+          </div>
+          <div id="group-members-form"></div>
+        </div>
+        <div class="interest-footer">
+          <button class="btn-primary" id="btn-send-agency">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+            Elegir plan y agencia
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2D: Selección de plan + agencias disponibles -->
+      <div class="interest-step" id="istep-2d">
+        <div class="interest-header">
+          <button class="interest-back" data-back="2c">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+          <div class="interest-title-wrap">
+            <span class="interest-emoji">🏅</span>
+            <h3>Elige tu experiencia</h3>
+          </div>
+          <p class="interest-subtitle">El plan define la calidad del servicio</p>
+        </div>
+        <div class="interest-body">
+          <!-- Plan buttons -->
+          <label class="ifield-label">Tipo de plan</label>
+          <div class="plan-pick-group" id="plan-pick-group">
+            <button class="plan-pick-btn" data-plan="basico" id="ppick-basico">
+              <span class="plan-pick-icon">🥉</span>
+              <div class="plan-pick-info">
+                <strong>Básico</strong>
+                <small>Servicio estándar, ideal para aventureros</small>
+              </div>
+            </button>
+            <button class="plan-pick-btn" data-plan="intermedio" id="ppick-intermedio">
+              <span class="plan-pick-icon">🥈</span>
+              <div class="plan-pick-info">
+                <strong>Intermedio</strong>
+                <small>Mejor atención y experiencia mejorada</small>
+              </div>
+            </button>
+            <button class="plan-pick-btn" data-plan="lujo" id="ppick-lujo">
+              <span class="plan-pick-icon">🥇</span>
+              <div class="plan-pick-info">
+                <strong>Lujo</strong>
+                <small>Experiencia premium todo incluido</small>
+              </div>
+            </button>
+          </div>
+          <!-- Agency results -->
+          <div id="agency-results-section" style="display:none">
+            <label class="ifield-label" style="margin-top:4px">Agencias disponibles</label>
+            <div id="agency-results-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: Confirmación / éxito -->
+      <div class="interest-step" id="istep-3">
+        <div class="interest-success">
+          <div class="success-icon">✅</div>
+          <h3 id="success-title">¡Listo!</h3>
+          <p id="success-msg"></p>
+          <button class="btn-primary" id="btn-interest-done">Entendido</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
